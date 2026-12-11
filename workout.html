@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Home Fitness Recommender</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f7f3;
+    color: #26372e;
+}
+
+header {
+    background: #126b49;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+h2 {
+    color: #126b49;
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 12px 0 6px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    background: #16845b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #105c40;
+}
+
+#result {
+    display: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #dff1e6;
+}
+
+li {
+    margin: 10px 0;
+}
+
+.day {
+    background: #edf6f0;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 7px;
+}
+
+.warning {
+    background: #fff3df;
+    padding: 15px;
+    border-left: 4px solid orange;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+#error {
+    color: red;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+footer {
+    background: #123d30;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    margin-top: 30px;
+}
+
+footer span {
+    color: #80e0a9;
+    font-weight: bold;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    th, td {
+        padding: 8px;
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI HOME FITNESS RECOMMENDER</h1>
+    <p>Your Personal Home Workout Planner</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+    <h2>Enter Your Details</h2>
+
+    <form id="fitnessForm">
+
+        <label>Age (Years)</label>
+        <input type="number" id="age" min="13" max="100" required>
+
+        <label>Weight (KG)</label>
+        <input type="number" id="weight" min="1" max="500" step="0.1" required>
+
+        <label>Height (CM)</label>
+        <input type="number" id="height" min="50" max="250" step="0.1" required>
+
+        <label>Exercise Experience</label>
+        <select id="experience" required>
+            <option value="">Select Experience</option>
+            <option value="1">Beginner</option>
+            <option value="2">Intermediate</option>
+            <option value="3">Advanced</option>
+        </select>
+
+        <label>How many standard pushups can you perform comfortably?</label>
+        <input type="number" id="pushups" min="0" max="100" required>
+
+        <label>Do you have any injury or exercise-related pain?</label>
+        <select id="pain" required>
+            <option value="">Select</option>
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+
+        <button type="submit">GENERATE MY WORKOUT PLAN</button>
+
+        <p id="error"></p>
+
+    </form>
+</div>
+
+<div id="result">
+
+    <div class="card">
+        <h2>Your Personalized Result</h2>
+        <p id="profile"></p>
+        <h3 id="level" style="margin-top:20px;color:#16845b"></h3>
+
+        <h2 style="margin-top:20px">Recommended Exercises</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Exercise</th>
+                    <th>Repetitions</th>
+                    <th>Sets</th>
+                </tr>
+            </thead>
+            <tbody id="exerciseList"></tbody>
+        </table>
+
+        <p id="rest" style="margin-top:15px"></p>
+    </div>
+
+    <div class="card">
+        <h2>Weekly Workout Schedule</h2>
+
+        <div class="day"><b>Monday:</b> Full Workout</div>
+        <div class="day"><b>Tuesday:</b> Light Workout</div>
+        <div class="day"><b>Wednesday:</b> Full Workout</div>
+        <div class="day"><b>Thursday:</b> Light Workout</div>
+        <div class="day"><b>Friday:</b> Full Workout</div>
+        <div class="day"><b>Saturday:</b> Light Workout</div>
+        <div class="day"><b>Sunday:</b> Complete Rest</div>
+
+        <p style="margin-top:15px">
+            Light workout: One comfortable set of each suitable exercise.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>30-Day Fitness Progression</h2>
+
+        <ol>
+            <li><b>Week 1:</b> Learn exercises and correct form.</li>
+            <li><b>Week 2:</b> Build consistency and improve control.</li>
+            <li><b>Week 3:</b> Gradually improve repetitions if comfortable.</li>
+            <li><b>Week 4:</b> Continue training and evaluate progress.</li>
+        </ol>
+    </div>
+
+    <div class="card">
+        <h2>Bird Dog Exercise Instructions</h2>
+
+        <ol>
+            <li>Get down on your hands and knees.</li>
+            <li>Extend your right hand forward.</li>
+            <li>Extend your left leg backward.</li>
+            <li>Return to starting position.</li>
+            <li>Repeat with opposite hand and leg.</li>
+        </ol>
+
+        <p>Purpose: Improves core stability and balance.</p>
+    </div>
+
+    <div class="card">
+        <h2>Important Safety Instructions</h2>
+
+        <ul>
+            <li>Warm up before exercising.</li>
+            <li>Maintain correct exercise form.</li>
+            <li>Take sufficient rest between sets.</li>
+            <li>Drink sufficient water.</li>
+            <li>Eat balanced meals.</li>
+            <li>Get sufficient sleep.</li>
+            <li>Stop if you experience pain or dizziness.</li>
+        </ul>
+
+        <div class="warning">
+            This application provides general exercise suggestions,
+            not medical advice. If you have an injury, ongoing pain
+            or a health condition, consult a healthcare professional
+            before starting an exercise programme.
+        </div>
+    </div>
+
+</div>
+</div>
+
+<footer>
+    Developed by <span>Thojesh</span>
+</footer>
+
+<script>
+
+const plans = {
+    1: {
+        name: "BEGINNER LEVEL",
+        rest: "Rest between sets: 60-90 seconds",
+        exercises: [
+            ["Wall Pushups", "5", "2"],
+            ["Chair Squats", "8", "2"],
+            ["Glute Bridges", "8", "2"],
+            ["Bird Dog", "5 each side", "1"],
+            ["Elbow Plank", "5-10 seconds", "2"]
+        ]
+    },
+
+    2: {
+        name: "INTERMEDIATE LEVEL",
+        rest: "Rest between sets: 60-90 seconds",
+        exercises: [
+            ["Pushups", "5", "2"],
+            ["Bodyweight Squats", "10", "2"],
+            ["Glute Bridges", "12", "2"],
+            ["Reverse Lunges", "5 each leg", "2"],
+            ["Elbow Plank", "15-20 seconds", "2"]
+        ]
+    },
+
+    3: {
+        name: "ADVANCED LEVEL",
+        rest: "Rest between sets: 60-120 seconds",
+        exercises: [
+            ["Pushups", "8-12", "2"],
+            ["Bodyweight Squats", "15", "2"],
+            ["Reverse Lunges", "8 each leg", "2"],
+            ["Glute Bridges", "15", "2"],
+            ["Bird Dog", "10 each side", "2"],
+            ["Elbow Plank", "20-30 seconds", "2"]
+        ]
+    }
+};
+
+document.getElementById("fitnessForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const age = Number(document.getElementById("age").value);
+    const weight = Number(document.getElementById("weight").value);
+    const height = Number(document.getElementById("height").value);
+    const experience = Number(document.getElementById("experience").value);
+    const pushups = Number(document.getElementById("pushups").value);
+    const pain = document.getElementById("pain").value;
+
+    const error = document.getElementById("error");
+    const result = document.getElementById("result");
+
+    error.textContent = "";
+    result.style.display = "none";
+
+    if (!Number.isFinite(age) || !Number.isFinite(weight) ||
+        !Number.isFinite(height) ||
+        age < 13 || age > 100 ||
+        weight <= 0 || weight > 500 ||
+        height < 50 || height > 250) {
+
+        error.textContent = "Please enter valid user details!";
+        return;
+    }
+
+    if (![1,2,3].includes(experience) ||
+        !Number.isInteger(pushups) ||
+        pushups < 0 || pushups > 100 ||
+        !["0","1"].includes(pain)) {
+
+        error.textContent = "Please complete all fields correctly!";
+        return;
+    }
+
+    if (pain === "1") {
+        error.textContent =
+        "Please consult a healthcare professional before starting an exercise programme.";
+        return;
+    }
+
+    // AUTOMATIC FITNESS LEVEL SELECTION
+
+    let level;
+
+    if (experience === 1 || pushups < 5) {
+        level = 1;
+    }
+    else if (experience === 2 || pushups < 10) {
+        level = 2;
+    }
+    else {
+        level = 3;
+    }
+
+    const plan = plans[level];
+
+    // DISPLAY USER INFORMATION
+
+    document.getElementById("profile").textContent =
+        "Age: " + age + " years | Weight: " +
+        weight.toFixed(1) + " kg | Height: " +
+        height.toFixed(1) + " cm";
+
+    document.getElementById("level").textContent =
+        "Recommended Level: " + plan.name;
+
+    // DISPLAY EXERCISES
+
+    const exerciseList = document.getElementById("exerciseList");
+
+    exerciseList.replaceChildren();
+
+    plan.exercises.forEach(function(exercise) {
+
+        const row = document.createElement("tr");
+
+        exercise.forEach(function(value) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        exerciseList.appendChild(row);
+    });
+
+    document.getElementById("rest").textContent = plan.rest;
+
+    result.style.display = "block";
+
+    result.scrollIntoView({
+        behavior: "smooth"
+    });
+
+});
+
+</script>
+
+</body>
+</html>
